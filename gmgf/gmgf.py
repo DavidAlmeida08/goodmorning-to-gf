@@ -50,7 +50,7 @@ def send(phone: str, message: str, dry_run: bool) -> bool:
             page = context.pages[0] if context.pages else context.new_page()
             page.goto(f"https://web.whatsapp.com/send?phone={phone}")
 
-            # If you are not logged in, the QR code shows up and this times out.
+            # If not logged in, the QR code shows up and this times out.
             box = page.locator('footer div[contenteditable="true"]')
             box.wait_for(timeout=PAGE_LOAD_TIMEOUT_MS)
             box.click()
@@ -67,7 +67,7 @@ def send(phone: str, message: str, dry_run: bool) -> bool:
 
             time.sleep(random.uniform(0.5, 1.5))
             page.keyboard.press("Enter")
-            time.sleep(5)  # give WhatsApp time to actually send it
+            time.sleep(10)  # give WhatsApp time to actually send it
             return True
         finally:
             context.close()

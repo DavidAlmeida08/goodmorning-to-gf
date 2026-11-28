@@ -3,6 +3,7 @@ import random
 import sys
 import time
 from datetime import date
+import schedule
 
 from playwright.sync_api import TimeoutError as PlaywrightTimeout
 
@@ -21,10 +22,6 @@ def main() -> int:
     if args.login:
         login()
         return 0
-
-    if not PHONE:
-        print("Missing WHATSAPP_PHONE in .env (international format, digits only).")
-        return 1
 
     state = load_state()
     today = date.today().isoformat()
@@ -51,7 +48,6 @@ def main() -> int:
         save_state(state)
         print("Message sent.")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
