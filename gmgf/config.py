@@ -13,7 +13,7 @@ STATE_FILE = BASE_DIR / "state.json"
 
 PHONE = os.getenv("WHATSAPP_PHONE")
 MAX_DELAY_SECONDS = int(os.getenv("MAX_DELAY_SECONDS"))
-PAGE_LOAD_TIMEOUT_MS = int(os.getenv("PAGE_LOAD_TIMEOUT_MS"))
+PAGE_LOAD_TIMEOUT_MS = 90_000
 
 MESSAGES = [
     "Bom dia meu amorrrr❤️",
