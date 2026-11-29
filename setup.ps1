@@ -1,0 +1,78 @@
+# Move to the script's own directory
+Set-Location $PSScriptRoot
+
+# Install Python
+if (-not (python --version 2>$null)) {
+    Write-Host "Python not found. Downloading and installing Python 3.13..."
+    $installer = "$env:TEMP\python-installer.exe"
+    curl -s -o $installer "https://python.org"
+    Start-Process -FilePath $installer -ArgumentList "/quiet InstallAllUsers=0 PrependPath=1 Include_test=0" -Wait
+    Remove-Item $installer
+    $pythonCmd = "$env:LocalAppData\Programs\Python\Python313\python.exe"
+} else {
+    Write-Host "Python already installed."
+    $pythonCmd = "python"
+}
+
+# Create .venv
+if (-not (Test-Path ".venv")) {
+    Write-Host "Creating virtual environment..."
+    & $pythonCmd -m venv .venv
+    if ($LASTEXITCODE -ne 0) { Write-Host "`nSetup failed. Check the messages above."; pause; exit 1 }
+}
+
+# Install dependencies
+Write-Host "Installing dependencies..."
+& .venv\Scripts\python.exe -m pip install -r requirements.txt
+if ($LASTEXITCODE -ne 0) { Write-Host "`nSetup failed. Check the messages above."; pause; exit 1 }
+
+# Install Chromium
+Write-Host "Downloading Chromium for Playwright..."
+& .venv\Scripts\python.exe -m playwright install chromium
+if ($LASTEXITCODE -ne 0) { Write-Host "`nSetup failed. Check the messages above."; pause; exit 1 }
+
+# Set up env variables
+Write-Host ""
+$whatsappPhone = Read-Host "Enter target phone number"
+$maxDelaySeconds = Read-Host "Enter max delay"
+
+"WHATSAPP_PHONE=$whatsappPhone`nMAX_DELAY_SECONDS=$maxDelaySeconds" | Set-Content .env
+
+# Schedule task
+$pythonExe = "$PSScriptRoot\.venv\Scripts\python.exe"
+$logFile   = "$PSScriptRoot\task.log"
+while ($true) {
+    $scheduleTime = Read-Host "Enter schedule time in 24h HH:MM format (e.g., 09:00 or 14:30)"
+
+    if ($scheduleTime -notmatch '^\d{2}:\d{2}$') {
+        Write-Host "Invalid format. Please use HH:MM (e.g., 09:00)."
+        continue
+    }
+
+    try {
+        $action   = New-ScheduledTaskAction `
+                        -Execute "powershell.exe" `
+                        -Argument "-NoProfile -ExecutionPolicy Bypass -Command `"& '$pythonExe' -m gmgf *> '$logFile'`"" `
+                        -WorkingDirectory $PSScriptRoot
+        $trigger  = New-ScheduledTaskTrigger -Daily -At $scheduleTime
+        $settings = New-ScheduledTaskSettingsSet `
+                        -AllowStartIfOnBatteries `
+                        -DontStopIfGoingOnBatteries `
+                        -StartWhenAvailable
+
+        Register-ScheduledTask `
+            -TaskName "GMGF_Automation" `
+            -Action   $action `
+            -Trigger  $trigger `
+            -Settings $settings `
+            -Force | Out-Null
+
+        break
+    } catch {
+        Write-Host "Failed to create task: $_"
+        Write-Host "Please use HH:MM (e.g., 09:00)."
+    }
+}
+
+Write-Host "`nSetup complete."
+pause
