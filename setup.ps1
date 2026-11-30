@@ -70,11 +70,11 @@ while ($true) {
     }
 
     try {
-        $action   = New-ScheduledTaskAction `
+        $action = New-ScheduledTaskAction `
                         -Execute "powershell.exe" `
                         -Argument "-NoProfile -ExecutionPolicy Bypass -Command `"& '$pythonExe' -m gmgf *> '$logFile'`"" `
                         -WorkingDirectory $PSScriptRoot
-        $trigger  = New-ScheduledTaskTrigger -Daily -At $scheduleTime
+        $trigger = New-ScheduledTaskTrigger -Daily -At $scheduleTime
         $settings = New-ScheduledTaskSettingsSet `
                         -AllowStartIfOnBatteries `
                         -DontStopIfGoingOnBatteries `
@@ -83,8 +83,8 @@ while ($true) {
 
         Register-ScheduledTask `
             -TaskName "GMGF_Automation" `
-            -Action   $action `
-            -Trigger  $trigger `
+            -Action $action `
+            -Trigger $trigger `
             -Settings $settings `
             -Force | Out-Null
 
