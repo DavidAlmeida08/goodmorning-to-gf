@@ -1,4 +1,4 @@
-# Move to the script's own directory
+﻿# Move to the script's own directory
 Set-Location $PSScriptRoot
 
 # Install Python
@@ -31,12 +31,32 @@ Write-Host "Downloading Chromium for Playwright..."
 & .venv\Scripts\python.exe -m playwright install chromium
 if ($LASTEXITCODE -ne 0) { Write-Host "`nSetup failed. Check the messages above."; pause; exit 1 }
 
+# Login
+Write-Host "Login..."
+& .venv\Scripts\python.exe -m gmgf --login
+if ($LASTEXITCODE -ne 0) { Write-Host "`nSetup failed. Check the messages above."; pause; exit 1 }
+
 # Set up env variables
 Write-Host ""
 $whatsappPhone = Read-Host "Enter target phone number"
 $maxDelaySeconds = Read-Host "Enter max delay"
 
 "WHATSAPP_PHONE=$whatsappPhone`nMAX_DELAY_SECONDS=$maxDelaySeconds" | Set-Content .env
+
+# Create messages.txt
+if (-not (Test-Path "messages.txt")) {
+    @"
+Good morning my love! ❤️
+Good morning beautiful! Hope you have an amazing day 😊
+Rise and shine! Thinking of you ☀️
+"@ | Set-Content messages.txt -Encoding UTF8
+    Write-Host ""
+    Write-Host "A messages.txt file was created with example messages."
+    Write-Host "Edit it now — one message per line. Close Notepad when done."
+    Start-Process notepad.exe -ArgumentList "messages.txt" -Wait
+} else {
+    Write-Host "messages.txt already exists, skipping."
+}
 
 # Schedule task
 $pythonExe = "$PSScriptRoot\.venv\Scripts\python.exe"
@@ -58,7 +78,8 @@ while ($true) {
         $settings = New-ScheduledTaskSettingsSet `
                         -AllowStartIfOnBatteries `
                         -DontStopIfGoingOnBatteries `
-                        -StartWhenAvailable
+                        -StartWhenAvailable `
+                        -WakeToRun
 
         Register-ScheduledTask `
             -TaskName "GMGF_Automation" `

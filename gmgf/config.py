@@ -15,9 +15,5 @@ PHONE = os.getenv("WHATSAPP_PHONE")
 MAX_DELAY_SECONDS = int(os.getenv("MAX_DELAY_SECONDS", "0"))
 PAGE_LOAD_TIMEOUT_MS = 90_000
 
-MESSAGES = [
-    "Bom dia meu amorrrr❤️",
-    "Bom diaaa fofaa estou com saudades tuasss",
-    "Bom diaaa meu docinho de CUUU",
-    "Bom dia amorrrzinho lindooo"
-]
+with open("messages.txt", "r", encoding="utf-8") as file:
+    MESSAGES = [line.strip() for line in file]

@@ -184,3 +184,4 @@ cython_debug/
 agents.md 
 state.json
 profile/*
+messages.txt
