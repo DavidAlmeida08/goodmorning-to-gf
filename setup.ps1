@@ -95,5 +95,8 @@ while ($true) {
     }
 }
 
+Write-Host "`nRunning final health check..."
+& $pythonExe -m gmgf --doctor
+
 Write-Host "`nSetup complete."
 pause
