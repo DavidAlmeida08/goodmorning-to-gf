@@ -3,12 +3,29 @@ Set-Location $PSScriptRoot
 
 # Install Python
 if (-not (python --version 2>$null)) {
-    Write-Host "Python not found. Downloading and installing Python 3.13..."
-    $installer = "$env:TEMP\python-installer.exe"
-    curl -s -o $installer "https://python.org"
-    Start-Process -FilePath $installer -ArgumentList "/quiet InstallAllUsers=0 PrependPath=1 Include_test=0" -Wait
-    Remove-Item $installer
-    $pythonCmd = "$env:LocalAppData\Programs\Python\Python313\python.exe"
+    Write-Host "Python not found. Installing Python 3.13 via winget..."
+    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+        Write-Host "winget not found. Please install Python 3.13 manually from https://www.python.org/downloads/ and re-run setup."
+        pause
+        exit 1
+    }
+
+    winget install --id Python.Python.3.13 --exact --silent --accept-package-agreements --accept-source-agreements
+    if ($LASTEXITCODE -ne 0) { Write-Host "`nSetup failed. Check the messages above."; pause; exit 1 }
+
+    # Refresh PATH so the newly installed Python is available in this session
+    $env:Path = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path", "User")
+
+    $userPython = "$env:LocalAppData\Programs\Python\Python313\python.exe"
+    if (Test-Path $userPython) {
+        $pythonCmd = $userPython
+    } elseif (python --version 2>$null) {
+        $pythonCmd = "python"
+    } else {
+        Write-Host "`nPython was installed, but could not be located. Please re-run setup."
+        pause
+        exit 1
+    }
 } else {
     Write-Host "Python already installed."
     $pythonCmd = "python"
